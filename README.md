@@ -54,8 +54,10 @@ RESULT: PASS
 
 The check fails on a finding with no ruling, a finding ruled twice, a ruling for a finding that doesn't
 exist, an unknown ruling, a ruling with no reason, a rejection or adoption with no source, an adoption that
-doesn't say what changes, and an action citing a change-log entry that isn't there. With `--report` it
-writes the whole adjudication as a Markdown table, to keep with the work.
+doesn't say what changes, and an action citing a change-log entry that isn't there. It refuses a findings
+file that holds one id twice, which happens when two reviews are split with the same `--prefix` and joined:
+give each review its own. With `--report` it writes the whole adjudication as a Markdown table, to keep
+with the work.
 
 The full method, including the brief to send a reviewer and the failures to watch for, is in
 [`SKILL.md`](SKILL.md).

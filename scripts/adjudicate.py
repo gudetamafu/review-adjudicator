@@ -41,6 +41,8 @@ in that list, a ruling with no reason, a ruling (other than not checkable and no
 an adopted finding with no action, and an action citing a change-log entry (#12) that the log does not hold.
 It lists for a person (REVIEW) every finding not checkable or not a finding, and a change-log entry that
 repeats the reviewer's own words. The ruling, in your words, is what goes into the log.
+It refuses (ERROR) a findings file that holds one id twice, as when two reviews are split with the same
+--prefix and joined: give each review its own.
 --report writes the adjudication as a Markdown table, to keep with the record.
 """
 from __future__ import annotations
@@ -542,9 +544,38 @@ def repeats(entry: str, finding: str, n: int = 8) -> bool:
     return any(" " + " ".join(w[i:i + n]) + " " in e for i in range(len(w) - n + 1))
 
 
+def read_findings(path: str) -> tuple[dict[str, dict], list[str]]:
+    """Findings by id, and a line for each id the file holds more than once.
+
+    A second row with an id already read would otherwise replace the first, and that finding would need no
+    ruling: the check would pass with it gone. Two reviews split with the same --prefix and joined do this."""
+    findings, first, clashes = {}, {}, []
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        reader = csv.DictReader(fh)
+        for r in reader:
+            fid = r["id"]
+            if fid in findings:
+                clashes.append(f"{Path(path).name} holds {fid} twice: line {first[fid]} "
+                               f"({about(findings[fid])}) and line {reader.line_num} ({about(r)})")
+                continue
+            findings[fid], first[fid] = r, reader.line_num
+    return findings, clashes
+
+
+def about(row: dict) -> str:
+    """A finding in a few words, with its reviewer when the row names one."""
+    who = (row.get("reviewer") or "").strip()
+    return (f"{who}: " if who else "") + short(row.get("finding") or "", 50)
+
+
 def cmd_check(a) -> int:
-    with open(a.findings, newline="", encoding="utf-8-sig") as fh:
-        findings = {r["id"]: r for r in csv.DictReader(fh)}
+    findings, clashes = read_findings(a.findings)
+    if clashes:
+        for c in clashes:
+            print(f"ERROR: {c}")
+        print("Every finding needs an id of its own, or one of them goes unruled. Split each review with its own "
+              "--prefix (such as G for a Gemini review) before joining the findings files.")
+        return 1
     with open(a.rulings, newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
         missing_cols = [c for c in COLUMNS if c not in (reader.fieldnames or [])]

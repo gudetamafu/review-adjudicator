@@ -90,6 +90,54 @@ def test_a_rulings_file_without_the_right_columns_is_refused(tmp_path, findings,
     assert "rulings.csv has no column ruling, reason, record, action" in capsys.readouterr().out
 
 
+def join(tmp_path, *parts):
+    """Two or more findings files as one, the way several reviews are adjudicated together."""
+    rows = []
+    for i, p in enumerate(parts):
+        with open(p, newline="", encoding="utf-8") as fh:
+            rows += list(csv.reader(fh))[0 if i == 0 else 1:]
+    return write(tmp_path / "findings.csv", rows[1:], rows[0])
+
+
+def split_as(tmp_path, reviewer, *prefix):
+    path = tmp_path / f"{reviewer}.csv"
+    assert main(["split", str(REVIEWS / "numbered_list.md"), "-o", str(path), "--reviewer", reviewer, *prefix]) == 0
+    return path
+
+
+def test_a_findings_file_holding_an_id_twice_is_refused(tmp_path, capsys):
+    """The case that passed before: three findings, two sharing R1, two rulings, RESULT: PASS."""
+    found = write(tmp_path / "found.csv", [
+        ["R1", "A", "", "1.", "The scroll is lost after opening."],
+        ["R2", "A", "", "2.", "A folder move clashes."],
+        ["R1", "B", "", "1.", "The settings tab has no reset."],
+    ], ["id", "reviewer", "section", "label", "finding"])
+    rows = [["R1", "rejected", "Not seen on a cold start.", "test vault", ""], ["R2", "not a finding", "x", "", ""]]
+    assert check(tmp_path, found, rows) == 1
+    out = capsys.readouterr().out
+    assert "ERROR: found.csv holds R1 twice: line 2 (A: The scroll is lost" in out
+    assert "and line 4 (B: The settings tab has no reset.)" in out
+    assert "--prefix" in out and "RESULT: PASS" not in out
+
+
+def test_two_reviews_split_with_one_prefix_and_joined_are_refused(tmp_path, capsys):
+    joined = join(tmp_path, split_as(tmp_path, "A"), split_as(tmp_path, "B"))
+    capsys.readouterr()
+    assert check(tmp_path, joined, GOOD) == 1
+    out = capsys.readouterr().out
+    assert sum(line.startswith("ERROR: findings.csv holds R0") for line in out.splitlines()) == 5
+    assert "RESULT: PASS" not in out
+
+
+def test_two_reviews_split_with_their_own_prefixes_are_checked_together(tmp_path, capsys):
+    joined = join(tmp_path, split_as(tmp_path, "A", "--prefix", "A"), split_as(tmp_path, "B", "--prefix", "B"))
+    rows = [[f"{p}0{n}", "not a finding", "Fixture.", "", ""] for p in "AB" for n in range(1, 6)]
+    assert check(tmp_path, joined, rows) == 0
+    assert "rulings: 10 for 10 finding(s)" in capsys.readouterr().out
+    assert check(tmp_path, joined, rows[:-1]) == 1
+    assert "B05 has no ruling" in capsys.readouterr().out
+
+
 def test_rulings_are_case_insensitive(tmp_path, findings, capsys):
     rows = [list(r) for r in GOOD]
     rows[0][1] = "Rejected"

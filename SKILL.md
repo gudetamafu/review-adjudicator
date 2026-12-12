@@ -130,8 +130,10 @@ python scripts/adjudicate.py check rulings.csv --findings findings.csv --log cha
 (`--log-tab` names it). An action cites an entry as `#12`. **RESULT: PASS** is required. The check fails on
 a finding with no ruling, a ruling for no finding, a finding ruled twice, an unknown ruling, a ruling with no
 reason, a ruling with no record where one is needed, an adopted finding with nothing saying what changes, and
-an action citing a change-log entry that is not there. It lists every finding not checkable or not a
-finding, and any change-log entry that repeats the reviewer's own words.
+an action citing a change-log entry that is not there. It refuses a findings file that holds one id twice:
+two reviews split with the same `--prefix` and joined would otherwise lose a finding with the check still
+passing, so give each review its own prefix. It lists every finding not checkable or not a finding, and any
+change-log entry that repeats the reviewer's own words.
 
 Run it once before any change is made, without `--log`. It then lists each change-log number cited, to be
 checked once the changes are done. Run it again with `--log` after.
