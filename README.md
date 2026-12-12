@@ -2,6 +2,10 @@
 
 **Rule on an AI's review one finding at a time, against the record, and prove none was skipped.**
 
+From [darklorebbs.com](https://www.darklorebbs.com). Its story is in the [loft](https://www.darklorebbs.com/loft/review-adjudicator).
+
+![The script at a terminal: a review split into four numbered findings, then the rulings checked, ending RESULT: PASS](images/review-adjudicator.jpg)
+
 Ask GPT, Gemini or DeepSeek to review your code, spec or document, and you get back a list of findings.
 Some are real bugs. Some describe a file the reviewer never had, a line that isn't there, or a premise that
 is simply wrong, and they are written just as confidently. Apply the review wholesale and you import its
@@ -157,3 +161,16 @@ python scripts/adjudicate.py check rulings.csv --findings findings.csv [--log ch
 ## License
 
 [MIT](LICENSE)
+
+## Also from the tavern
+
+- [Dark Lore](https://community.obsidian.md/themes/dark-lore), the same tavern as a theme for Obsidian.
+- [Dark Lore Tavern](https://github.com/gudetamafu/dark-lore-claude-code), the tavern painted behind your conversation in Claude Code, in the Claude desktop app.
+- [Where Was I](https://github.com/gudetamafu/where-was-i), a plugin for Obsidian: open your vault and see where you left off and what's next.
+
+How each was made is in the loft at [darklorebbs.com](https://www.darklorebbs.com/loft).
+
+## Coffee
+
+Review Adjudicator is free. Coffee money, if you've a coin and the mood: [ko-fi.com/darklorebbs](https://ko-fi.com/darklorebbs).
+
